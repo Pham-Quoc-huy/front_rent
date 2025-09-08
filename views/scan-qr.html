@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quét QR Code - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .scan-container {
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+      .scan-header {
+        margin-bottom: 30px;
+      }
+      .scan-header i {
+        font-size: 4em;
+        color: #1877f2;
+        margin-bottom: 15px;
+      }
+      .scan-header h1 {
+        color: #1877f2;
+        margin-bottom: 10px;
+      }
+      .scan-header p {
+        color: #666;
+        font-size: 16px;
+      }
+      .input-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+      }
+      .input-section h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+      }
+      .qr-input {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+      .qr-input:focus {
+        outline: none;
+        border-color: #1877f2;
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+      .btn:hover {
+        background: #166fe5;
+        transform: translateY(-2px);
+      }
+      .btn-success {
+        background: #28a745;
+      }
+      .btn-success:hover {
+        background: #218838;
+      }
+      .result-section {
+        background: #e3f2fd;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+        text-align: left;
+        display: none;
+      }
+      .result-section.show {
+        display: block;
+      }
+      .result-section h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #bbdefb;
+      }
+      .info-item:last-child {
+        border-bottom: none;
+      }
+      .info-label {
+        font-weight: 500;
+        color: #666;
+      }
+      .info-value {
+        font-weight: 600;
+        color: #333;
+      }
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+      }
+      .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+        display: none;
+      }
+      .error-message.show {
+        display: block;
+      }
+      .loading {
+        text-align: center;
+        padding: 20px;
+        color: #1877f2;
+      }
+      .loading i {
+        font-size: 2em;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 768px) {
+        .scan-container {
+          margin: 10px;
+          padding: 20px;
+        }
+        .action-buttons {
+          flex-direction: column;
+        }
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div id="include-header"></div>
+
+    <!-- Content -->
+    <div id="content">
+      <div class="scan-container">
+        <div class="scan-header">
+          <i class="fas fa-qrcode"></i>
+          <h1>Quét QR Code</h1>
+          <p>Nhập mã QR code để xem thông tin đơn hàng</p>
+        </div>
+
+        <div class="input-section">
+          <h3><i class="fas fa-camera"></i> Nhập QR Code</h3>
+          <input
+            type="text"
+            id="qr-input"
+            class="qr-input"
+            placeholder="Nhập mã QR code hoặc quét bằng camera..."
+          />
+          <button class="btn" onclick="scanQRCode()">
+            <i class="fas fa-search"></i> Quét QR Code
+          </button>
+          <button class="btn btn-success" onclick="testWithSampleQR()">
+            <i class="fas fa-flask"></i> Test với QR mẫu
+          </button>
+        </div>
+
+        <div id="loading" class="loading" style="display: none">
+          <i class="fas fa-spinner"></i>
+          <p>Đang tải thông tin...</p>
+        </div>
+
+        <div id="error-message" class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span id="error-text"></span>
+        </div>
+
+        <div id="result-section" class="result-section">
+          <h3><i class="fas fa-receipt"></i> Thông tin hóa đơn</h3>
+          <div class="info-item">
+            <span class="info-label">Mã hóa đơn:</span>
+            <span class="info-value" id="result-invoice-id">#N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Số xe:</span>
+            <span class="info-value" id="result-bike-quantity">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Trạm xe:</span>
+            <span class="info-value" id="result-station-name">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Trạng thái xe:</span>
+            <span class="info-value" id="result-bike-status">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Tổng tiền:</span>
+            <span class="info-value" id="result-total-price">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Thời gian bắt đầu:</span>
+            <span class="info-value" id="result-rental-start">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Thời gian kết thúc:</span>
+            <span class="info-value" id="result-rental-end">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Ngày tạo:</span>
+            <span class="info-value" id="result-created-at">N/A</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Có thể tiếp tục:</span>
+            <span class="info-value" id="result-can-proceed">N/A</span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button
+            class="btn"
+            onclick="confirmPickup()"
+            id="pickup-btn"
+            style="display: none"
+          >
+            <i class="fas fa-bicycle"></i> Xác nhận lấy xe
+          </button>
+          <button
+            class="btn btn-success"
+            onclick="confirmReturn()"
+            id="return-btn"
+            style="display: none"
+          >
+            <i class="fas fa-undo"></i> Xác nhận trả xe
+          </button>
+          <a href="index.html" class="btn">
+            <i class="fas fa-arrow-left"></i> Về trang chủ
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="include-footer"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+      let currentQRCode = null;
+      let currentInvoiceData = null;
+
+      // Load data
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Scan QR Code page loaded");
+      });
+
+      async function scanQRCode() {
+        const qrInput = document.getElementById("qr-input");
+        const qrCode = qrInput.value.trim();
+
+        if (!qrCode) {
+          showError("Vui lòng nhập mã QR code");
+          return;
+        }
+
+        currentQRCode = qrCode;
+        await processQRCode(qrCode);
+      }
+
+      async function testWithSampleQR() {
+        // Test với QR code mẫu
+        const sampleQR = "INVOICE:8:PICKUP";
+        document.getElementById("qr-input").value = sampleQR;
+        currentQRCode = sampleQR;
+        await processQRCode(sampleQR);
+      }
+
+      async function processQRCode(qrCode) {
+        try {
+          showLoading(true);
+          hideError();
+          hideResult();
+
+          console.log("Processing QR Code:", qrCode);
+
+          // Gọi API để lấy thông tin invoice chi tiết
+          const response = await qrService.getInvoiceByQRCode(qrCode);
+          console.log("Invoice Response:", response);
+
+          if (response) {
+            currentInvoiceData = response;
+            displayInvoiceInfo(response);
+            showResult();
+          } else {
+            showError("Không tìm thấy thông tin cho QR code này");
+          }
+        } catch (error) {
+          console.error("Error processing QR code:", error);
+          showError(`Lỗi: ${error.message}`);
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      function displayInvoiceInfo(data) {
+        // Hiển thị thông tin invoice chi tiết
+        document.getElementById("result-invoice-id").textContent = `#${
+          data.id || "N/A"
+        }`;
+        document.getElementById("result-bike-quantity").textContent = `${
+          data.bikeQuantity || 0
+        } xe`;
+        document.getElementById("result-station-name").textContent =
+          data.station?.location || "N/A";
+        document.getElementById("result-bike-status").textContent =
+          data.bikeStatus || "N/A";
+        document.getElementById("result-total-price").textContent = `${(
+          data.totalAmount || 0
+        ).toLocaleString()} VNĐ`;
+
+        // Hiển thị thời gian
+        document.getElementById("result-rental-start").textContent =
+          data.rentalStartTime
+            ? new Date(data.rentalStartTime).toLocaleString("vi-VN")
+            : "N/A";
+        document.getElementById("result-rental-end").textContent =
+          data.rentalEndTime
+            ? new Date(data.rentalEndTime).toLocaleString("vi-VN")
+            : "N/A";
+        document.getElementById("result-created-at").textContent =
+          data.createdAt
+            ? new Date(data.createdAt).toLocaleString("vi-VN")
+            : "N/A";
+
+        // Kiểm tra có thể tiếp tục dựa trên trạng thái
+        const canProceed =
+          data.bikeStatus === "NOT_PICKED_UP" ||
+          data.bikeStatus === "PICKED_UP";
+        document.getElementById("result-can-proceed").textContent = canProceed
+          ? "Có"
+          : "Không";
+
+        // Hiển thị nút action dựa trên trạng thái
+        const pickupBtn = document.getElementById("pickup-btn");
+        const returnBtn = document.getElementById("return-btn");
+
+        if (data.bikeStatus === "NOT_PICKED_UP" && canProceed) {
+          pickupBtn.style.display = "inline-block";
+          returnBtn.style.display = "none";
+        } else if (data.bikeStatus === "PICKED_UP" && canProceed) {
+          pickupBtn.style.display = "none";
+          returnBtn.style.display = "inline-block";
+        } else {
+          pickupBtn.style.display = "none";
+          returnBtn.style.display = "none";
+        }
+      }
+
+      async function confirmPickup() {
+        if (!currentQRCode) {
+          showError("Không có QR code để xác nhận");
+          return;
+        }
+
+        try {
+          showLoading(true);
+          const response = await qrService.confirmPickup(currentQRCode);
+          console.log("Pickup Response:", response);
+
+          Swal.fire({
+            icon: "success",
+            title: "Thành công!",
+            text: "Xác nhận lấy xe thành công",
+            confirmButtonText: "OK",
+          });
+
+          // Refresh thông tin
+          await processQRCode(currentQRCode);
+        } catch (error) {
+          console.error("Error confirming pickup:", error);
+          Swal.fire({
+            icon: "error",
+            title: "Lỗi!",
+            text: error.message,
+            confirmButtonText: "OK",
+          });
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      async function confirmReturn() {
+        if (!currentQRCode) {
+          showError("Không có QR code để xác nhận");
+          return;
+        }
+
+        try {
+          showLoading(true);
+          const response = await qrService.confirmReturn(currentQRCode);
+          console.log("Return Response:", response);
+
+          Swal.fire({
+            icon: "success",
+            title: "Thành công!",
+            text: "Xác nhận trả xe thành công",
+            confirmButtonText: "OK",
+          });
+
+          // Refresh thông tin
+          await processQRCode(currentQRCode);
+        } catch (error) {
+          console.error("Error confirming return:", error);
+          Swal.fire({
+            icon: "error",
+            title: "Lỗi!",
+            text: error.message,
+            confirmButtonText: "OK",
+          });
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      function showLoading(show) {
+        document.getElementById("loading").style.display = show
+          ? "block"
+          : "none";
+      }
+
+      function showError(message) {
+        document.getElementById("error-text").textContent = message;
+        document.getElementById("error-message").classList.add("show");
+      }
+
+      function hideError() {
+        document.getElementById("error-message").classList.remove("show");
+      }
+
+      function showResult() {
+        document.getElementById("result-section").classList.add("show");
+      }
+
+      function hideResult() {
+        document.getElementById("result-section").classList.remove("show");
+      }
+    </script>
+  </body>
+</html>

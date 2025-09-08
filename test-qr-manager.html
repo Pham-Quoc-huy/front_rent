@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test QR Code Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .btn {
+            background: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #166fe5;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #1877f2;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        #qrcode {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 200px;
+            border: 1px dashed #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test QR Code Manager</h1>
+    
+    <div class="test-section">
+        <h2>1. Test Library Loading</h2>
+        <button class="btn" onclick="testLibraryLoading()">Test Library Loading</button>
+        <div id="library-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Test QR Code Generation</h2>
+        <button class="btn" onclick="testQRGeneration()">Generate Test QR Code</button>
+        <div id="qr-result" class="result" style="display: none;"></div>
+        <div id="qrcode">Click "Generate Test QR Code" to create QR code here</div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Test Invoice QR Code</h2>
+        <button class="btn" onclick="testInvoiceQR()">Generate Invoice QR Code</button>
+        <div id="invoice-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Test Download & Print</h2>
+        <button class="btn btn-success" onclick="downloadQR()">Download QR Code</button>
+        <button class="btn btn-success" onclick="printQR()">Print QR Code</button>
+        <div id="action-result" class="result" style="display: none;"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="js/qr-code-manager.js"></script>
+    <script>
+        function showResult(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result ${isError ? 'error' : 'success'}`;
+            element.innerHTML = message;
+        }
+
+        async function testLibraryLoading() {
+            try {
+                const isLoaded = await qrCodeManager.ensureLibraryLoaded();
+                if (isLoaded) {
+                    showResult('library-result', '✅ QRCode library loaded successfully!');
+                } else {
+                    showResult('library-result', '❌ Failed to load QRCode library', true);
+                }
+            } catch (error) {
+                showResult('library-result', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testQRGeneration() {
+            try {
+                const testData = {
+                    message: "Hello World!",
+                    timestamp: new Date().toISOString(),
+                    type: "TEST"
+                };
+
+                const result = await qrCodeManager.generateQRCode(testData, 'qrcode');
+                
+                if (result.success) {
+                    showResult('qr-result', '✅ QR Code generated successfully!');
+                } else {
+                    showResult('qr-result', `❌ ${result.message}`, true);
+                }
+            } catch (error) {
+                showResult('qr-result', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testInvoiceQR() {
+            try {
+                const mockInvoice = {
+                    id: 123,
+                    invoiceId: 123
+                };
+
+                const mockBooking = {
+                    id: 456,
+                    bookingId: 456,
+                    stationId: 1,
+                    bikeQuantity: 2,
+                    stationLocation: "Trạm xe Test"
+                };
+
+                const result = await qrCodeManager.generateInvoiceQRCode(
+                    mockInvoice, 
+                    mockBooking, 
+                    'qrcode'
+                );
+                
+                if (result.success) {
+                    showResult('invoice-result', '✅ Invoice QR Code generated successfully!');
+                } else {
+                    showResult('invoice-result', `❌ ${result.message}`, true);
+                }
+            } catch (error) {
+                showResult('invoice-result', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        function downloadQR() {
+            try {
+                const success = qrCodeManager.downloadQRCode('test-qr-code');
+                if (success) {
+                    showResult('action-result', '✅ QR Code downloaded successfully!');
+                } else {
+                    showResult('action-result', '❌ Failed to download QR Code', true);
+                }
+            } catch (error) {
+                showResult('action-result', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        function printQR() {
+            try {
+                const mockInvoice = { id: 123 };
+                const mockBooking = { 
+                    stationLocation: "Trạm xe Test",
+                    bikeQuantity: 2 
+                };
+
+                const success = qrCodeManager.printQRCode(mockInvoice, mockBooking);
+                if (success) {
+                    showResult('action-result', '✅ Print dialog opened successfully!');
+                } else {
+                    showResult('action-result', '❌ Failed to open print dialog', true);
+                }
+            } catch (error) {
+                showResult('action-result', `❌ Error: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>

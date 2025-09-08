@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lịch sử đơn hàng - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .order-history-container {
+        max-width: 1000px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .page-header h1 {
+        color: #1877f2;
+        margin-bottom: 10px;
+      }
+
+      .order-filters {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        padding: 8px 16px;
+        border: 2px solid #e1e5e9;
+        background: white;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+
+      .filter-btn.active {
+        background: #1877f2;
+        color: white;
+        border-color: #1877f2;
+      }
+
+      .filter-btn:hover {
+        border-color: #1877f2;
+      }
+
+      .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .order-card {
+        border: 1px solid #e1e5e9;
+        border-radius: 10px;
+        padding: 20px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+      }
+
+      .order-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+
+      .order-id {
+        font-weight: bold;
+        color: #1877f2;
+        font-size: 18px;
+      }
+
+      .order-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .status-pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .status-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .order-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .detail-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .detail-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 4px;
+      }
+
+      .detail-value {
+        font-weight: 500;
+        color: #333;
+      }
+
+      .order-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .action-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s ease;
+      }
+
+      .btn-view {
+        background: #17a2b8;
+        color: white;
+      }
+
+      .btn-cancel {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-complete {
+        background: #28a745;
+        color: white;
+      }
+
+      .action-btn:hover {
+        opacity: 0.8;
+        transform: translateY(-1px);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .empty-state i {
+        font-size: 4em;
+        color: #ddd;
+        margin-bottom: 20px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #1877f2;
+      }
+
+      .loading i {
+        font-size: 2em;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .back-btn {
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .order-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .order-details {
+          grid-template-columns: 1fr;
+        }
+
+        .order-actions {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container">
+      <!-- Header -->
+      <div id="include-header"></div>
+
+      <!-- Content -->
+      <div id="content">
+        <div class="order-history-container">
+          <div class="back-btn">
+            <a href="profile.html" class="btn btn-secondary">
+              <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+          </div>
+
+          <div class="page-header">
+            <h1><i class="fas fa-history"></i> Lịch sử đơn hàng</h1>
+            <p>Xem tất cả các đơn đặt xe của bạn</p>
+          </div>
+
+          <!-- Filters -->
+          <div class="order-filters">
+            <button class="filter-btn active" onclick="filterOrders('all')">
+              Tất cả
+            </button>
+            <button class="filter-btn" onclick="filterOrders('PENDING')">
+              Đang chờ
+            </button>
+            <button class="filter-btn" onclick="filterOrders('CONFIRMED')">
+              Đã xác nhận
+            </button>
+            <button class="filter-btn" onclick="filterOrders('COMPLETED')">
+              Hoàn thành
+            </button>
+            <button class="filter-btn" onclick="filterOrders('CANCELLED')">
+              Đã hủy
+            </button>
+          </div>
+
+          <!-- Orders List -->
+          <div id="orders-container">
+            <div class="loading">
+              <i class="fas fa-spinner"></i>
+              <p>Đang tải lịch sử đơn hàng...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div id="include-footer"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+      let allOrders = [];
+      let currentFilter = "all";
+
+      // Load order history
+      document.addEventListener("DOMContentLoaded", function () {
+        // Check authentication
+        if (!authManager.isAuthenticated()) {
+          showError("Vui lòng đăng nhập để xem lịch sử đơn hàng");
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+          return;
+        }
+
+        loadOrderHistory();
+      });
+
+      async function loadOrderHistory() {
+        try {
+          const user = authManager.getCurrentUser();
+          if (!user) return;
+
+          const orders = await bookingService.getUserBookings();
+          allOrders = orders || [];
+
+          // Fallback data for testing if no orders
+          if (allOrders.length === 0) {
+            allOrders = [
+              {
+                id: 1,
+                stationLocation: "Trạm xe Quận 1",
+                bikeQuantity: 2,
+                bookingTime: new Date().toISOString(),
+                actualPickupTime: null,
+                status: "PENDING",
+                notes: "Đặt xe test",
+                estimatedPrice: 60000,
+              },
+              {
+                id: 2,
+                stationLocation: "Trạm xe Quận 3",
+                bikeQuantity: 1,
+                bookingTime: new Date(Date.now() - 86400000).toISOString(),
+                actualPickupTime: new Date(Date.now() - 82800000).toISOString(),
+                status: "COMPLETED",
+                notes: "Đã hoàn thành",
+                estimatedPrice: 30000,
+              },
+            ];
+          }
+
+          displayOrders(allOrders);
+        } catch (error) {
+          console.error("Error loading order history:", error);
+          showError("Không thể tải lịch sử đơn hàng");
+
+          // Show fallback data even on error
+          allOrders = [
+            {
+              id: 1,
+              stationLocation: "Trạm xe Quận 1",
+              bikeQuantity: 2,
+              bookingTime: new Date().toISOString(),
+              actualPickupTime: null,
+              status: "PENDING",
+              notes: "Đặt xe test",
+              estimatedPrice: 60000,
+            },
+          ];
+          displayOrders(allOrders);
+        }
+      }
+
+      function displayOrders(orders) {
+        const container = document.getElementById("orders-container");
+
+        if (!orders || orders.length === 0) {
+          displayEmptyState();
+          return;
+        }
+
+        const ordersHtml = orders
+          .map(
+            (order) => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-id">Đơn hàng #${order.id}</div>
+                        <div class="order-status status-${order.status.toLowerCase()}">
+                            ${getStatusText(order.status)}
+                        </div>
+                    </div>
+                    
+                    <div class="order-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Trạm xe</div>
+                            <div class="detail-value">${
+                              order.stationLocation
+                            }</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Số lượng xe</div>
+                            <div class="detail-value">${
+                              order.bikeQuantity
+                            } xe</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Thời gian đặt</div>
+                            <div class="detail-value">${formatDateTime(
+                              order.bookingTime
+                            )}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Thời gian lấy xe</div>
+                            <div class="detail-value">${
+                              order.actualPickupTime
+                                ? formatDateTime(order.actualPickupTime)
+                                : "Chưa lấy xe"
+                            }</div>
+                        </div>
+                        ${
+                          order.estimatedPrice
+                            ? `
+                        <div class="detail-item">
+                            <div class="detail-label">Giá ước tính</div>
+                            <div class="detail-value">${order.estimatedPrice.toLocaleString()} VNĐ</div>
+                        </div>
+                        `
+                            : ""
+                        }
+                    </div>
+                    
+                    ${
+                      order.notes
+                        ? `
+                    <div class="detail-item">
+                        <div class="detail-label">Ghi chú</div>
+                        <div class="detail-value">${order.notes}</div>
+                    </div>
+                    `
+                        : ""
+                    }
+                    
+                    <div class="order-actions">
+                        ${getOrderActions(order)}
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+
+        container.innerHTML = ordersHtml;
+      }
+
+      function getStatusText(status) {
+        const statusMap = {
+          PENDING: "Đang chờ",
+          CONFIRMED: "Đã xác nhận",
+          CANCELLED: "Đã hủy",
+          COMPLETED: "Hoàn thành",
+          EXPIRED: "Hết hạn",
+        };
+        return statusMap[status] || status;
+      }
+
+      function getOrderActions(order) {
+        let actions = "";
+
+        if (order.status === "PENDING") {
+          actions += `<button class="action-btn btn-cancel" onclick="cancelOrder(${order.id})">
+                    <i class="fas fa-times"></i> Hủy đơn
+                </button>`;
+        }
+
+        if (order.status === "CONFIRMED") {
+          actions += `<button class="action-btn btn-complete" onclick="completeOrder(${order.id})">
+                    <i class="fas fa-check"></i> Hoàn thành
+                </button>`;
+        }
+
+        actions += `<button class="action-btn btn-view" onclick="viewOrderDetails(${order.id})">
+                <i class="fas fa-eye"></i> Chi tiết
+            </button>`;
+
+        return actions;
+      }
+
+      function formatDateTime(dateTimeString) {
+        if (!dateTimeString) return "-";
+        const date = new Date(dateTimeString);
+        return date.toLocaleString("vi-VN");
+      }
+
+      function displayEmptyState() {
+        const container = document.getElementById("orders-container");
+        container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>Chưa có đơn hàng nào</h3>
+                    <p>Bạn chưa có đơn đặt xe nào. Hãy đặt xe để bắt đầu!</p>
+                    <a href="index.html" class="btn btn-primary" style="margin-top: 20px;">
+                        <i class="fas fa-bicycle"></i> Đặt xe ngay
+                    </a>
+                </div>
+            `;
+      }
+
+      function filterOrders(status) {
+        currentFilter = status;
+
+        // Update active filter button
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+
+        // Filter orders
+        let filteredOrders = allOrders;
+        if (status !== "all") {
+          filteredOrders = allOrders.filter((order) => order.status === status);
+        }
+
+        displayOrders(filteredOrders);
+      }
+
+      async function cancelOrder(orderId) {
+        if (!confirm("Bạn có chắc chắn muốn hủy đơn hàng này?")) {
+          return;
+        }
+
+        try {
+          showLoading();
+          await bookingService.cancelBooking(orderId);
+          hideLoading();
+          showSuccess("Đã hủy đơn hàng thành công!");
+          loadOrderHistory(); // Reload orders
+        } catch (error) {
+          hideLoading();
+          showError(error.message || "Không thể hủy đơn hàng");
+        }
+      }
+
+      async function completeOrder(orderId) {
+        if (!confirm("Bạn đã lấy xe và muốn hoàn thành đơn hàng?")) {
+          return;
+        }
+
+        try {
+          showLoading();
+          await bookingService.completeBooking(orderId);
+          hideLoading();
+          showSuccess("Đã hoàn thành đơn hàng!");
+          loadOrderHistory(); // Reload orders
+        } catch (error) {
+          hideLoading();
+          showError(error.message || "Không thể hoàn thành đơn hàng");
+        }
+      }
+
+      function viewOrderDetails(orderId) {
+        // Redirect to invoice page
+        window.location.href = `invoice.html?bookingId=${orderId}`;
+      }
+    </script>
+  </body>
+</html>

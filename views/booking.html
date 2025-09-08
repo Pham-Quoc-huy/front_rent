@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đặt xe - BikeRental</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/main.css" />
+    <script src="js/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </head>
+  <body>
+    <div id="container">
+      <!-- Header -->
+      <div id="include-header"></div>
+
+      <!-- Content -->
+      <div id="content">
+        <div class="content-section">
+          <h1>Đặt xe đạp</h1>
+
+          <!-- Station Info -->
+          <div class="station-info" id="station-info">
+            <div class="station-card">
+              <h3 id="stationName">Đang tải thông tin trạm...</h3>
+              <p id="stationAddress"></p>
+              <p>
+                Số xe có sẵn:
+                <span id="availableBikes" class="available-count">0</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Booking Form -->
+          <div class="booking-form-container">
+            <form id="bookingForm" class="booking-form">
+              <div class="form-group">
+                <label for="bikeQuantity">Số lượng xe:</label>
+                <select id="bikeQuantity" name="bikeQuantity" required>
+                  <option value="1">1 xe</option>
+                  <option value="2">2 xe</option>
+                  <option value="3">3 xe</option>
+                  <option value="4">4 xe</option>
+                  <option value="5">5 xe</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="notes">Ghi chú (tùy chọn):</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  placeholder="Nhập ghi chú nếu có..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Thông tin đặt xe:</label>
+                <div class="booking-info">
+                  <p>
+                    <strong>Trạm:</strong> <span id="selectedStation">-</span>
+                  </p>
+                  <p>
+                    <strong>Số xe:</strong> <span id="selectedQuantity">1</span>
+                  </p>
+                  <p>
+                    <strong>Thời gian đặt:</strong>
+                    <span id="bookingTime">-</span>
+                  </p>
+                  <p>
+                    <strong>Trạng thái:</strong>
+                    <span class="status-pending">Đang chờ xác nhận</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button
+                  type="button"
+                  onclick="goBack()"
+                  class="btn btn-secondary"
+                >
+                  <i class="fas fa-arrow-left"></i> Quay lại
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-check"></i> Xác nhận đặt xe
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div id="include-footer"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/booking.js"></script>
+  </body>
+</html>

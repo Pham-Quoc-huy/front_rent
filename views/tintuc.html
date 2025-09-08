@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tin tức - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <script src="js/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div id="container">
+      <!-- Top Bar, Main bar -->
+      <div id="include-header"></div>
+      <script>
+        $(function () {
+          $("#include-header").load("header.html");
+        });
+      </script>
+
+      <!-- content -->
+      <div id="content">
+        <div class="content-section">
+          <h1>Tin tức & Sự kiện</h1>
+          <p>
+            Cập nhật những tin tức mới nhất về BikeRental và các hoạt động trong
+            cộng đồng.
+          </p>
+
+          <div class="row">
+            <div class="col col-half">
+              <h3>BikeRental mở rộng mạng lưới</h3>
+              <p>
+                Chúng tôi vui mừng thông báo việc mở rộng mạng lưới trạm xe đạp
+                tại TP.HCM với 50 trạm mới.
+              </p>
+              <small>Ngày đăng: 15/12/2024</small>
+            </div>
+            <div class="col col-half">
+              <h3>Chương trình khuyến mãi tháng 12</h3>
+              <p>
+                Giảm giá 30% cho tất cả gói thuê xe trong tháng 12. Đăng ký ngay
+                để không bỏ lỡ!
+              </p>
+              <small>Ngày đăng: 10/12/2024</small>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col col-half">
+              <h3>Hướng dẫn sử dụng ứng dụng</h3>
+              <p>
+                Video hướng dẫn chi tiết cách sử dụng ứng dụng BikeRental để
+                thuê xe một cách dễ dàng.
+              </p>
+              <small>Ngày đăng: 05/12/2024</small>
+            </div>
+            <div class="col col-half">
+              <h3>Bảo trì hệ thống</h3>
+              <p>
+                Thông báo về lịch bảo trì hệ thống vào cuối tuần để cải thiện
+                chất lượng dịch vụ.
+              </p>
+              <small>Ngày đăng: 01/12/2024</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="include-footer">
+        <script>
+          $(function () {
+            $("#include-footer").load("footer.html");
+          });
+        </script>
+      </div>
+    </div>
+  </body>
+</html>

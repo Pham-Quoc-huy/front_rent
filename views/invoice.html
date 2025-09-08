@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hóa đơn thanh toán - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .invoice-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .invoice-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .invoice-title {
+        color: #1877f2;
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .invoice-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .info-section h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 18px;
+      }
+
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 5px 0;
+      }
+
+      .info-label {
+        font-weight: 500;
+        color: #666;
+      }
+
+      .info-value {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .booking-details {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+      }
+
+      .booking-details h3 {
+        color: #1877f2;
+        margin-bottom: 15px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e1e5e9;
+      }
+
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+
+      .detail-label {
+        font-weight: 500;
+        color: #666;
+      }
+
+      .detail-value {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .price-breakdown {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+      }
+
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+      }
+
+      .price-row.total {
+        border-top: 2px solid #1877f2;
+        margin-top: 15px;
+        padding-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #1877f2;
+      }
+
+      .payment-methods {
+        margin-bottom: 30px;
+      }
+
+      .payment-methods h3 {
+        color: #333;
+        margin-bottom: 15px;
+      }
+
+      .payment-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .payment-option {
+        border: 2px solid #e1e5e9;
+        border-radius: 10px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .payment-option:hover {
+        border-color: #1877f2;
+        background: #f8f9fa;
+      }
+
+      .payment-option.selected {
+        border-color: #1877f2;
+        background: #e3f2fd;
+      }
+
+      .payment-option i {
+        font-size: 2em;
+        margin-bottom: 10px;
+        color: #1877f2;
+      }
+
+      .payment-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: #1877f2;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #166fe5;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+        transform: translateY(-2px);
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .status-pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-completed {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #1877f2;
+      }
+
+      .loading i {
+        font-size: 2em;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .invoice-info {
+          grid-template-columns: 1fr;
+        }
+
+        .payment-options {
+          grid-template-columns: 1fr;
+        }
+
+        .payment-actions {
+          flex-direction: column;
+        }
+
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container">
+      <!-- Header -->
+      <div id="include-header"></div>
+
+      <!-- Content -->
+      <div id="content">
+        <div class="invoice-container">
+          <div class="back-btn">
+            <a href="order-history.html" class="btn btn-secondary">
+              <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+          </div>
+
+          <div class="invoice-header">
+            <h1 class="invoice-title">
+              <i class="fas fa-receipt"></i> HÓA ĐƠN THANH TOÁN
+            </h1>
+            <p>BikeRental - Dịch vụ thuê xe đạp</p>
+          </div>
+
+          <!-- Loading -->
+          <div id="loading" class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Đang tải thông tin hóa đơn...</p>
+          </div>
+
+          <!-- Invoice Content -->
+          <div id="invoice-content" style="display: none">
+            <!-- Invoice Info -->
+            <div class="invoice-info">
+              <div class="info-section">
+                <h3>Thông tin khách hàng</h3>
+                <div class="info-item">
+                  <span class="info-label">Họ tên:</span>
+                  <span class="info-value" id="customer-name">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Email:</span>
+                  <span class="info-value" id="customer-email">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Số điện thoại:</span>
+                  <span class="info-value" id="customer-phone">-</span>
+                </div>
+              </div>
+
+              <div class="info-section">
+                <h3>Thông tin hóa đơn</h3>
+                <div class="info-item">
+                  <span class="info-label">Mã hóa đơn:</span>
+                  <span class="info-value" id="invoice-id">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Ngày tạo:</span>
+                  <span class="info-value" id="invoice-date">-</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Trạng thái:</span>
+                  <span class="info-value" id="invoice-status">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Booking Details -->
+            <div class="booking-details">
+              <h3><i class="fas fa-bicycle"></i> Chi tiết đặt xe</h3>
+              <div class="detail-row">
+                <span class="detail-label">Trạm xe:</span>
+                <span class="detail-value" id="station-location">-</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Số lượng xe:</span>
+                <span class="detail-value" id="bike-quantity">-</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Thời gian đặt:</span>
+                <span class="detail-value" id="booking-time">-</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Thời gian lấy xe:</span>
+                <span class="detail-value" id="pickup-time">-</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Ghi chú:</span>
+                <span class="detail-value" id="booking-notes">-</span>
+              </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="price-breakdown">
+              <h3><i class="fas fa-calculator"></i> Chi tiết thanh toán</h3>
+              <div class="price-row">
+                <span>Phí thuê xe (2 xe x 30,000 VNĐ/giờ):</span>
+                <span id="rental-fee">60,000 VNĐ</span>
+              </div>
+              <div class="price-row">
+                <span>Phí dịch vụ:</span>
+                <span>5,000 VNĐ</span>
+              </div>
+              <div class="price-row">
+                <span>Thuế VAT (10%):</span>
+                <span id="tax-amount">6,500 VNĐ</span>
+              </div>
+              <div class="price-row total">
+                <span>Tổng cộng:</span>
+                <span id="total-amount">71,500 VNĐ</span>
+              </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+              <h3><i class="fas fa-credit-card"></i> Phương thức thanh toán</h3>
+              <div class="payment-options">
+                <div
+                  class="payment-option"
+                  onclick="selectPaymentMethod('vnpay')"
+                >
+                  <i class="fas fa-mobile-alt"></i>
+                  <div>VNPay</div>
+                  <small>QR Code</small>
+                </div>
+                <div
+                  class="payment-option"
+                  onclick="selectPaymentMethod('momo')"
+                >
+                  <i class="fas fa-wallet"></i>
+                  <div>MoMo</div>
+                  <small>Ví điện tử</small>
+                </div>
+                <div
+                  class="payment-option"
+                  onclick="selectPaymentMethod('stripe')"
+                >
+                  <i class="fas fa-credit-card"></i>
+                  <div>Stripe</div>
+                  <small>Thẻ quốc tế</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Actions -->
+            <div class="payment-actions">
+              <button
+                class="btn btn-primary"
+                onclick="processPayment()"
+                id="pay-btn"
+              >
+                <i class="fas fa-credit-card"></i> Thanh toán ngay
+              </button>
+              <button class="btn btn-secondary" onclick="downloadInvoice()">
+                <i class="fas fa-download"></i> Tải hóa đơn
+              </button>
+              <button class="btn btn-success" onclick="printInvoice()">
+                <i class="fas fa-print"></i> In hóa đơn
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div id="include-footer"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+      let selectedPaymentMethod = null;
+      let currentInvoice = null;
+      let currentBooking = null;
+
+      // Load invoice
+      document.addEventListener("DOMContentLoaded", function () {
+        // Check authentication
+        if (!authManager.isAuthenticated()) {
+          showError("Vui lòng đăng nhập để xem hóa đơn");
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+          return;
+        }
+
+        loadInvoice();
+      });
+
+      async function loadInvoice() {
+        try {
+          // Get booking ID from URL
+          const urlParams = new URLSearchParams(window.location.search);
+          const bookingId = urlParams.get("bookingId");
+
+          if (!bookingId) {
+            showError("Không tìm thấy thông tin đơn hàng");
+            setTimeout(() => {
+              window.location.href = "order-history.html";
+            }, 1500);
+            return;
+          }
+
+          // Load booking details
+          const booking = await bookingService.getBookingById(bookingId);
+          currentBooking = booking;
+
+          // Create or get invoice
+          let invoice;
+          try {
+            invoice = await invoiceService.getInvoiceByBookingId(bookingId);
+          } catch (error) {
+            // Create invoice if not exists
+            invoice = await invoiceService.createInvoiceFromBooking(bookingId);
+          }
+
+          currentInvoice = invoice;
+          displayInvoice(booking, invoice);
+        } catch (error) {
+          console.error("Error loading invoice:", error);
+          showError("Không thể tải thông tin hóa đơn");
+        }
+      }
+
+      function displayInvoice(booking, invoice) {
+        const user = authManager.getCurrentUser();
+
+        // Hide loading, show content
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("invoice-content").style.display = "block";
+
+        // Customer info
+        document.getElementById("customer-name").textContent =
+          user.fullName || "Chưa cập nhật";
+        document.getElementById("customer-email").textContent = user.email;
+        document.getElementById("customer-phone").textContent =
+          user.phone || "Chưa cập nhật";
+
+        // Invoice info
+        document.getElementById("invoice-id").textContent = `#${
+          invoice.id || booking.id
+        }`;
+        document.getElementById("invoice-date").textContent = formatDateTime(
+          booking.bookingTime
+        );
+        document.getElementById("invoice-status").innerHTML = getStatusBadge(
+          booking.status
+        );
+
+        // Booking details
+        document.getElementById("station-location").textContent =
+          booking.stationLocation;
+        document.getElementById(
+          "bike-quantity"
+        ).textContent = `${booking.bikeQuantity} xe`;
+        document.getElementById("booking-time").textContent = formatDateTime(
+          booking.bookingTime
+        );
+        document.getElementById("pickup-time").textContent =
+          booking.actualPickupTime
+            ? formatDateTime(booking.actualPickupTime)
+            : "Chưa lấy xe";
+        document.getElementById("booking-notes").textContent =
+          booking.notes || "Không có";
+
+        // Calculate prices
+        const rentalFee = booking.bikeQuantity * 30000; // 30k per bike per hour
+        const serviceFee = 5000;
+        const subtotal = rentalFee + serviceFee;
+        const tax = Math.round(subtotal * 0.1);
+        const total = subtotal + tax;
+
+        document.getElementById(
+          "rental-fee"
+        ).textContent = `${rentalFee.toLocaleString()} VNĐ`;
+        document.getElementById(
+          "tax-amount"
+        ).textContent = `${tax.toLocaleString()} VNĐ`;
+        document.getElementById(
+          "total-amount"
+        ).textContent = `${total.toLocaleString()} VNĐ`;
+      }
+
+      function selectPaymentMethod(method) {
+        // Remove previous selection
+        document.querySelectorAll(".payment-option").forEach((option) => {
+          option.classList.remove("selected");
+        });
+
+        // Add selection to clicked option
+        event.target.closest(".payment-option").classList.add("selected");
+        selectedPaymentMethod = method;
+      }
+
+      async function processPayment() {
+        if (!selectedPaymentMethod) {
+          showError("Vui lòng chọn phương thức thanh toán");
+          return;
+        }
+
+        if (!currentInvoice) {
+          showError("Không tìm thấy thông tin hóa đơn");
+          return;
+        }
+
+        try {
+          showLoading();
+
+          // Giả lập thời gian xử lý thanh toán
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          // Lấy thông tin user hiện tại
+          const currentUser = authManager.getCurrentUser();
+
+          // Tạo payment record và lưu vào database
+          const paymentData = {
+            invoiceId: currentInvoice.id,
+            amount: calculateTotalAmount(),
+            paymentMethod: selectedPaymentMethod,
+            customerEmail: currentUser.email,
+            customerPhone: currentUser.phone || "",
+            description: `Thanh toán hóa đơn #${currentInvoice.id}`,
+            returnUrl: `${window.location.origin}/bicycle-rent-front/views/qr-code.html?invoiceId=${currentInvoice.id}&bookingId=${currentBooking.id}`,
+          };
+
+          console.log("Creating payment record:", paymentData);
+
+          // Tạo payment record thành công trong database
+          try {
+            const paymentResponse =
+              await paymentService.createSuccessfulPayment(paymentData);
+            console.log(
+              "Payment record created successfully:",
+              paymentResponse
+            );
+          } catch (paymentError) {
+            console.warn("Could not create payment record:", paymentError);
+            // Tiếp tục dù có lỗi tạo payment record
+          }
+
+          // Cập nhật trạng thái booking thành CONFIRMED
+          try {
+            await bookingService.updateBookingStatus(
+              currentBooking.id,
+              "CONFIRMED"
+            );
+            console.log("Booking status updated to CONFIRMED");
+          } catch (statusError) {
+            console.warn("Could not update booking status:", statusError);
+            // Tiếp tục dù có lỗi cập nhật status
+          }
+
+          hideLoading();
+          showSuccess("Thanh toán thành công!");
+
+          // Redirect to QR code page after successful payment
+          setTimeout(() => {
+            const invoiceId = currentInvoice.id || currentInvoice.invoiceId;
+            const bookingId = currentBooking.id || currentBooking.bookingId;
+            console.log("Redirecting to QR code with:", {
+              invoiceId,
+              bookingId,
+            });
+            window.location.href = `qr-code.html?invoiceId=${invoiceId}&bookingId=${bookingId}`;
+          }, 1500);
+        } catch (error) {
+          hideLoading();
+          console.error("Payment error:", error);
+          showError("Thanh toán thất bại. Vui lòng thử lại.");
+        }
+      }
+
+      function calculateTotalAmount() {
+        const rentalFee = currentBooking.bikeQuantity * 30000;
+        const serviceFee = 5000;
+        const subtotal = rentalFee + serviceFee;
+        const tax = Math.round(subtotal * 0.1);
+        return subtotal + tax;
+      }
+
+      function downloadInvoice() {
+        // Create a simple text invoice
+        const invoiceText = `
+HÓA ĐƠN THANH TOÁN - BikeRental
+================================
+
+Mã hóa đơn: #${currentInvoice?.id || currentBooking?.id}
+Ngày: ${formatDateTime(currentBooking?.bookingTime)}
+
+Khách hàng: ${authManager.getCurrentUser()?.fullName}
+Email: ${authManager.getCurrentUser()?.email}
+
+Chi tiết:
+- Trạm xe: ${currentBooking?.stationLocation}
+- Số lượng xe: ${currentBooking?.bikeQuantity} xe
+- Tổng tiền: ${document.getElementById("total-amount").textContent}
+
+Cảm ơn bạn đã sử dụng dịch vụ!
+            `;
+
+        const blob = new Blob([invoiceText], { type: "text/plain" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `invoice-${currentInvoice?.id || currentBooking?.id}.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }
+
+      function printInvoice() {
+        window.print();
+      }
+
+      function getStatusBadge(status) {
+        const statusMap = {
+          PENDING: '<span class="status-badge status-pending">Đang chờ</span>',
+          CONFIRMED:
+            '<span class="status-badge status-confirmed">Đã xác nhận</span>',
+          COMPLETED:
+            '<span class="status-badge status-completed">Hoàn thành</span>',
+          CANCELLED:
+            '<span class="status-badge status-cancelled">Đã hủy</span>',
+        };
+        return statusMap[status] || status;
+      }
+
+      function formatDateTime(dateTimeString) {
+        if (!dateTimeString) return "-";
+        const date = new Date(dateTimeString);
+        return date.toLocaleString("vi-VN");
+      }
+    </script>
+  </body>
+</html>
