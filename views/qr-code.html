@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thanh toán thành công - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .success-message {
+        text-align: center;
+        padding: 50px 20px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      .success-message i {
+        font-size: 4em;
+        color: #28a745;
+        margin-bottom: 20px;
+      }
+      .success-message h2 {
+        color: #28a745;
+        margin-bottom: 15px;
+        font-size: 28px;
+      }
+      .success-message p {
+        color: #666;
+        font-size: 16px;
+        margin-bottom: 30px;
+      }
+      .order-info {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+        text-align: left;
+      }
+      .order-info h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #dee2e6;
+      }
+      .info-item:last-child {
+        border-bottom: none;
+      }
+      .info-item span:first-child {
+        font-weight: 500;
+        color: #666;
+      }
+      .info-item span:last-child {
+        font-weight: 600;
+        color: #333;
+      }
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+      }
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+      .btn-primary {
+        background: #1877f2;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #166fe5;
+        transform: translateY(-2px);
+      }
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+      .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+      }
+      .qr-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+        text-align: center;
+        border: 2px dashed #1877f2;
+      }
+      .qr-section h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+      }
+      .qr-display {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      .qr-display img {
+        max-width: 250px;
+        height: auto;
+        border-radius: 8px;
+      }
+      .qr-instructions {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 20px;
+        text-align: left;
+      }
+      .qr-instructions h4 {
+        color: #856404;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+      .instruction-list {
+        color: #856404;
+        line-height: 1.6;
+        margin: 0;
+        padding-left: 20px;
+      }
+      .instruction-list li {
+        margin-bottom: 8px;
+      }
+      .instruction-list i {
+        color: #1877f2;
+        margin-right: 8px;
+        width: 16px;
+        font-size: 14px;
+      }
+      @media (max-width: 768px) {
+        .action-buttons {
+          flex-direction: column;
+        }
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+        .qr-display img {
+          max-width: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div id="include-header"></div>
+
+    <!-- Content -->
+    <div id="content">
+      <div class="container">
+        <div class="success-message">
+          <i class="fas fa-check-circle"></i>
+          <h2>Thanh toán thành công!</h2>
+          <p>Đơn hàng của bạn đã được xác nhận.</p>
+
+          <div class="order-info">
+            <h3>Thông tin đơn hàng</h3>
+            <div class="info-item">
+              <span>Mã hóa đơn:</span>
+              <span id="invoice-id">#N/A</span>
+            </div>
+            <div class="info-item">
+              <span>Trạm xe:</span>
+              <span id="station-name">N/A</span>
+            </div>
+            <div class="info-item">
+              <span>Số xe:</span>
+              <span id="bike-quantity">N/A</span>
+            </div>
+            <div class="info-item">
+              <span>Tổng tiền:</span>
+              <span id="total-amount">N/A</span>
+            </div>
+          </div>
+
+          <!-- QR Code Section -->
+          <div id="qr-section" class="qr-section" style="display: none">
+            <h3>
+              <i
+                class="fas fa-qrcode"
+                style="font-size: 1.2em; margin-right: 8px"
+              ></i>
+              QR Code lấy xe
+            </h3>
+            <div class="qr-display">
+              <img id="qr-image" src="" alt="QR Code" />
+            </div>
+            <div class="qr-instructions">
+              <h4>
+                <i
+                  class="fas fa-info-circle"
+                  style="font-size: 1.1em; margin-right: 8px"
+                ></i>
+                Hướng dẫn sử dụng:
+              </h4>
+              <ul class="instruction-list">
+                <li>
+                  <i class="fas fa-mobile-alt"></i> Chụp ảnh QR code này bằng
+                  điện thoại
+                </li>
+                <li>
+                  <i class="fas fa-qrcode"></i> Quét QR code tại trạm xe để mở
+                  khóa
+                </li>
+                <li>
+                  <i class="fas fa-bicycle"></i> Lấy xe và bắt đầu hành trình
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <a href="index.html" class="btn btn-primary">
+              <i class="fas fa-arrow-left"></i> Về trang chủ
+            </a>
+            <a href="booking.html" class="btn btn-secondary">
+              <i class="fas fa-list"></i> Xem đơn hàng
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div id="include-footer"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+      let currentInvoice = null;
+      let currentBooking = null;
+
+      // Load data
+      document.addEventListener("DOMContentLoaded", function () {
+        loadOrderData();
+      });
+
+      async function loadOrderData() {
+        try {
+          // Get invoice and booking IDs from URL
+          const urlParams = new URLSearchParams(window.location.search);
+          const invoiceId = urlParams.get("invoiceId");
+          const bookingId = urlParams.get("bookingId");
+
+          if (!invoiceId || !bookingId) {
+            showError("Thiếu thông tin invoice hoặc booking");
+            return;
+          }
+
+          // Load invoice data
+          if (invoiceService && invoiceService.getInvoiceById) {
+            currentInvoice = await invoiceService.getInvoiceById(invoiceId);
+          } else {
+            // Fallback data
+            currentInvoice = {
+              id: invoiceId,
+              totalAmount: 50000,
+            };
+          }
+
+          // Load booking data
+          if (bookingService && bookingService.getBookingById) {
+            currentBooking = await bookingService.getBookingById(bookingId);
+          } else {
+            // Fallback data
+            currentBooking = {
+              id: bookingId,
+              stationLocation: "Trạm xe mặc định",
+              bikeQuantity: 1,
+              stationId: 1,
+            };
+          }
+
+          // Display data
+          displayOrderInfo();
+
+          // Load QR code from backend
+          await loadQRCode(invoiceId);
+        } catch (error) {
+          console.error("Error loading order data:", error);
+          showError("Không thể tải thông tin đơn hàng");
+        }
+      }
+
+      async function loadQRCode(invoiceId) {
+        try {
+          console.log("Loading QR code for invoice:", invoiceId);
+
+          const qrResponse = await paymentService.getPickupQRCode(invoiceId);
+          console.log("QR Code response:", qrResponse);
+
+          if (qrResponse && qrResponse.imageUrl) {
+            // Hiển thị QR code
+            const qrImage = document.getElementById("qr-image");
+            const qrSection = document.getElementById("qr-section");
+
+            // Thêm base URL nếu cần
+            const imageUrl = qrResponse.imageUrl.startsWith("http")
+              ? qrResponse.imageUrl
+              : `http://localhost:8080${qrResponse.imageUrl}`;
+
+            qrImage.src = imageUrl;
+            qrSection.style.display = "block";
+
+            console.log("QR Code loaded successfully:", imageUrl);
+          } else {
+            console.warn("No QR code image URL found");
+          }
+        } catch (error) {
+          console.error("Error loading QR code:", error);
+          // Không hiển thị lỗi cho user, chỉ log
+        }
+      }
+
+      function displayOrderInfo() {
+        try {
+          const invoiceId = currentInvoice?.id || "N/A";
+          const stationName = currentBooking?.stationLocation || "N/A";
+          const bikeQuantity = currentBooking?.bikeQuantity || 1;
+          const totalAmount = currentInvoice?.totalAmount || 50000;
+
+          document.getElementById("invoice-id").textContent = `#${invoiceId}`;
+          document.getElementById("station-name").textContent = stationName;
+          document.getElementById(
+            "bike-quantity"
+          ).textContent = `${bikeQuantity} xe`;
+          document.getElementById(
+            "total-amount"
+          ).textContent = `${totalAmount.toLocaleString()} VNĐ`;
+
+          console.log("Order info displayed successfully");
+        } catch (error) {
+          console.error("Error displaying order info:", error);
+          showError("Có lỗi khi hiển thị thông tin");
+        }
+      }
+
+      function showError(message) {
+        document.querySelector(".success-message").innerHTML = `
+          <i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i>
+          <h2 style="color: #dc3545;">Có lỗi xảy ra</h2>
+          <p>${message}</p>
+          <div class="action-buttons">
+            <a href="index.html" class="btn btn-primary">
+              <i class="fas fa-arrow-left"></i> Về trang chủ
+            </a>
+          </div>
+        `;
+      }
+    </script>
+  </body>
+</html>

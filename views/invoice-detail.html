@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi tiết hóa đơn - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .invoice-container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      .invoice-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #1877f2;
+      }
+      .invoice-header i {
+        font-size: 3em;
+        color: #1877f2;
+        margin-bottom: 15px;
+      }
+      .invoice-header h1 {
+        color: #1877f2;
+        margin-bottom: 10px;
+      }
+      .invoice-header p {
+        color: #666;
+        font-size: 16px;
+      }
+      .input-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+        text-align: center;
+      }
+      .input-section h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+      }
+      .invoice-input {
+        width: 100%;
+        max-width: 300px;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+      .invoice-input:focus {
+        outline: none;
+        border-color: #1877f2;
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin: 5px;
+      }
+      .btn:hover {
+        background: #166fe5;
+        transform: translateY(-2px);
+      }
+      .btn-success {
+        background: #28a745;
+      }
+      .btn-success:hover {
+        background: #218838;
+      }
+      .invoice-details {
+        background: #e3f2fd;
+        padding: 25px;
+        border-radius: 15px;
+        margin: 30px 0;
+        text-align: left;
+        display: none;
+      }
+      .invoice-details.show {
+        display: block;
+      }
+      .invoice-details h3 {
+        color: #1877f2;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .detail-item {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        border-left: 4px solid #1877f2;
+      }
+      .detail-label {
+        font-weight: 600;
+        color: #1877f2;
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      .detail-value {
+        font-size: 16px;
+        color: #333;
+        font-weight: 500;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .status-not-picked {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .status-picked {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-returned {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+      .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+        display: none;
+      }
+      .error-message.show {
+        display: block;
+      }
+      .loading {
+        text-align: center;
+        padding: 20px;
+        color: #1877f2;
+      }
+      .loading i {
+        font-size: 2em;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+      }
+      @media (max-width: 768px) {
+        .invoice-container {
+          margin: 10px;
+          padding: 20px;
+        }
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        .action-buttons {
+          flex-direction: column;
+        }
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <div id="include-header"></div>
+
+    <!-- Content -->
+    <div id="content">
+      <div class="invoice-container">
+        <div class="invoice-header">
+          <i class="fas fa-receipt"></i>
+          <h1>Chi tiết hóa đơn</h1>
+          <p>Nhập ID hóa đơn để xem thông tin chi tiết</p>
+        </div>
+
+        <div class="input-section">
+          <h3><i class="fas fa-search"></i> Tìm hóa đơn</h3>
+          <input
+            type="number"
+            id="invoice-id-input"
+            class="invoice-input"
+            placeholder="Nhập ID hóa đơn..."
+            min="1"
+          />
+          <br />
+          <button class="btn" onclick="loadInvoiceDetail()">
+            <i class="fas fa-search"></i> Tìm hóa đơn
+          </button>
+          <button class="btn btn-success" onclick="testWithSampleId()">
+            <i class="fas fa-flask"></i> Test với ID mẫu
+          </button>
+        </div>
+
+        <div id="loading" class="loading" style="display: none">
+          <i class="fas fa-spinner"></i>
+          <p>Đang tải thông tin hóa đơn...</p>
+        </div>
+
+        <div id="error-message" class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span id="error-text"></span>
+        </div>
+
+        <div id="invoice-details" class="invoice-details">
+          <h3><i class="fas fa-file-invoice"></i> Thông tin hóa đơn</h3>
+
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Mã hóa đơn</div>
+              <div class="detail-value" id="detail-invoice-id">#N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Số xe</div>
+              <div class="detail-value" id="detail-bike-quantity">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Trạm xe</div>
+              <div class="detail-value" id="detail-station-name">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Trạng thái xe</div>
+              <div class="detail-value" id="detail-bike-status">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Tổng tiền</div>
+              <div class="detail-value" id="detail-total-amount">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Thời gian bắt đầu</div>
+              <div class="detail-value" id="detail-rental-start">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Thời gian kết thúc</div>
+              <div class="detail-value" id="detail-rental-end">N/A</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Ngày tạo</div>
+              <div class="detail-value" id="detail-created-at">N/A</div>
+            </div>
+          </div>
+
+          <div class="detail-item" style="margin-top: 20px">
+            <div class="detail-label">Thông tin khách hàng</div>
+            <div class="detail-value" id="detail-customer-info">N/A</div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <a href="index.html" class="btn">
+            <i class="fas fa-arrow-left"></i> Về trang chủ
+          </a>
+          <a href="booking.html" class="btn">
+            <i class="fas fa-list"></i> Xem đơn hàng
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="include-footer"></div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+      let currentInvoiceId = null;
+
+      // Load data
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Invoice Detail page loaded");
+
+        // Lấy invoice ID từ URL nếu có
+        const urlParams = new URLSearchParams(window.location.search);
+        const invoiceId = urlParams.get("id");
+        if (invoiceId) {
+          document.getElementById("invoice-id-input").value = invoiceId;
+          loadInvoiceDetail();
+        }
+      });
+
+      async function loadInvoiceDetail() {
+        const invoiceId = document
+          .getElementById("invoice-id-input")
+          .value.trim();
+
+        if (!invoiceId) {
+          showError("Vui lòng nhập ID hóa đơn");
+          return;
+        }
+
+        currentInvoiceId = invoiceId;
+        await processInvoiceDetail(invoiceId);
+      }
+
+      async function testWithSampleId() {
+        // Test với ID mẫu
+        const sampleId = "8";
+        document.getElementById("invoice-id-input").value = sampleId;
+        currentInvoiceId = sampleId;
+        await processInvoiceDetail(sampleId);
+      }
+
+      async function processInvoiceDetail(invoiceId) {
+        try {
+          showLoading(true);
+          hideError();
+          hideInvoiceDetails();
+
+          console.log("Loading Invoice Detail:", invoiceId);
+
+          // Gọi API để lấy thông tin invoice
+          const response = await invoiceService.getInvoiceById(invoiceId);
+          console.log("Invoice Detail Response:", response);
+
+          if (response) {
+            displayInvoiceDetails(response);
+            showInvoiceDetails();
+          } else {
+            showError("Không tìm thấy hóa đơn với ID này");
+          }
+        } catch (error) {
+          console.error("Error loading invoice detail:", error);
+          showError(`Lỗi: ${error.message}`);
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      function displayInvoiceDetails(data) {
+        // Hiển thị thông tin invoice chi tiết
+        document.getElementById("detail-invoice-id").textContent = `#${
+          data.id || "N/A"
+        }`;
+        document.getElementById("detail-bike-quantity").textContent = `${
+          data.bikeQuantity || 0
+        } xe`;
+        document.getElementById("detail-station-name").textContent =
+          data.station?.location || "N/A";
+
+        // Hiển thị trạng thái với badge
+        const bikeStatus = data.bikeStatus || "N/A";
+        const statusElement = document.getElementById("detail-bike-status");
+        statusElement.innerHTML = getStatusBadge(bikeStatus);
+
+        document.getElementById("detail-total-amount").textContent = `${(
+          data.totalAmount || 0
+        ).toLocaleString()} VNĐ`;
+
+        // Hiển thị thời gian
+        document.getElementById("detail-rental-start").textContent =
+          data.rentalStartTime
+            ? new Date(data.rentalStartTime).toLocaleString("vi-VN")
+            : "N/A";
+        document.getElementById("detail-rental-end").textContent =
+          data.rentalEndTime
+            ? new Date(data.rentalEndTime).toLocaleString("vi-VN")
+            : "N/A";
+        document.getElementById("detail-created-at").textContent =
+          data.createdAt
+            ? new Date(data.createdAt).toLocaleString("vi-VN")
+            : "N/A";
+
+        // Hiển thị thông tin khách hàng
+        const customerInfo = data.customer
+          ? `${data.customer.name || "N/A"} - ${data.customer.email || "N/A"}`
+          : "N/A";
+        document.getElementById("detail-customer-info").textContent =
+          customerInfo;
+      }
+
+      function getStatusBadge(status) {
+        const statusMap = {
+          NOT_PICKED_UP: { class: "status-not-picked", text: "Chưa lấy xe" },
+          PICKED_UP: { class: "status-picked", text: "Đã lấy xe" },
+          RETURNED: { class: "status-returned", text: "Đã trả xe" },
+        };
+
+        const statusInfo = statusMap[status] || {
+          class: "status-not-picked",
+          text: status,
+        };
+        return `<span class="status-badge ${statusInfo.class}">${statusInfo.text}</span>`;
+      }
+
+      function showLoading(show) {
+        document.getElementById("loading").style.display = show
+          ? "block"
+          : "none";
+      }
+
+      function showError(message) {
+        document.getElementById("error-text").textContent = message;
+        document.getElementById("error-message").classList.add("show");
+      }
+
+      function hideError() {
+        document.getElementById("error-message").classList.remove("show");
+      }
+
+      function showInvoiceDetails() {
+        document.getElementById("invoice-details").classList.add("show");
+      }
+
+      function hideInvoiceDetails() {
+        document.getElementById("invoice-details").classList.remove("show");
+      }
+    </script>
+  </body>
+</html>

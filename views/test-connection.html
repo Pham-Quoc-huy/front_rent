@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Connection - BikeRental</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .test-section {
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .success {
+        color: #28a745;
+        font-weight: bold;
+      }
+      .error {
+        color: #dc3545;
+        font-weight: bold;
+      }
+      button {
+        padding: 12px 24px;
+        margin: 8px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .result {
+        margin-top: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        border-left: 4px solid #007bff;
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      h3 {
+        color: #495057;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔗 Test Kết Nối Frontend - Backend</h1>
+
+    <div class="test-section">
+      <h3>1. Test Kết Nối Cơ Bản</h3>
+      <button onclick="testBasicConnection()">Test Connection</button>
+      <div id="basic-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>2. Test API Stations</h3>
+      <button onclick="testStationsAPI()">Test Stations API</button>
+      <div id="stations-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>3. Test Authentication</h3>
+      <button onclick="testAuth()">Test Login</button>
+      <div id="auth-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>4. Test CORS</h3>
+      <button onclick="testCORS()">Test CORS</button>
+      <div id="cors-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+      <h3>5. Test Booking API</h3>
+      <button onclick="testBookingAPI()">Test Booking API</button>
+      <div id="booking-result" class="result"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+      async function testBasicConnection() {
+        const resultDiv = document.getElementById("basic-result");
+        resultDiv.innerHTML = "🔄 Đang test kết nối...";
+
+        try {
+          const response = await fetch(
+            "http://localhost:8080/api/stations/all"
+          );
+          if (response.ok) {
+            resultDiv.innerHTML =
+              '<span class="success">✅ Kết nối thành công! Backend đang hoạt động</span>';
+          } else {
+            resultDiv.innerHTML = `<span class="error">❌ Lỗi HTTP: ${response.status} - ${response.statusText}</span>`;
+          }
+        } catch (error) {
+          resultDiv.innerHTML = `<span class="error">❌ Lỗi kết nối: ${error.message}<br>Kiểm tra xem Backend có đang chạy không?</span>`;
+        }
+      }
+
+      async function testStationsAPI() {
+        const resultDiv = document.getElementById("stations-result");
+        resultDiv.innerHTML = "🔄 Đang test API Stations...";
+
+        try {
+          const stations = await stationService.getAllStations();
+          resultDiv.innerHTML = `<span class="success">✅ API Stations hoạt động tốt!<br>Tìm thấy ${stations.length} trạm xe</span>`;
+          console.log("Stations data:", stations);
+        } catch (error) {
+          resultDiv.innerHTML = `<span class="error">❌ Lỗi API Stations: ${error.message}</span>`;
+        }
+      }
+
+      async function testAuth() {
+        const resultDiv = document.getElementById("auth-result");
+        resultDiv.innerHTML = "🔄 Đang test Authentication...";
+
+        try {
+          // Test với tài khoản admin mặc định
+          const response = await authService.login(
+            "admin@rentbicycles.com",
+            "admin123"
+          );
+          resultDiv.innerHTML = `<span class="success">✅ Authentication hoạt động!<br>Chào mừng ${response.user.fullName} (${response.user.role})</span>`;
+          console.log("Auth response:", response);
+        } catch (error) {
+          resultDiv.innerHTML = `<span class="error">❌ Lỗi Authentication: ${error.message}</span>`;
+        }
+      }
+
+      async function testCORS() {
+        const resultDiv = document.getElementById("cors-result");
+        resultDiv.innerHTML = "🔄 Đang test CORS...";
+
+        try {
+          const response = await fetch(
+            "http://localhost:8080/api/stations/all",
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (response.ok) {
+            resultDiv.innerHTML =
+              '<span class="success">✅ CORS hoạt động tốt! Frontend có thể gọi Backend APIs</span>';
+          } else {
+            resultDiv.innerHTML = `<span class="error">❌ CORS có vấn đề: ${response.status}</span>`;
+          }
+        } catch (error) {
+          resultDiv.innerHTML = `<span class="error">❌ Lỗi CORS: ${error.message}</span>`;
+        }
+      }
+
+      async function testBookingAPI() {
+        const resultDiv = document.getElementById("booking-result");
+        resultDiv.innerHTML = "🔄 Đang test Booking API...";
+
+        try {
+          // First login to get token
+          const authResponse = await authService.login(
+            "admin@rentbicycles.com",
+            "admin123"
+          );
+
+          // Test get bookings
+          const bookings = await bookingService.getMyBookings();
+          resultDiv.innerHTML = `<span class="success">✅ Booking API hoạt động!<br>Tìm thấy ${bookings.length} booking</span>`;
+          console.log("Bookings data:", bookings);
+        } catch (error) {
+          resultDiv.innerHTML = `<span class="error">❌ Lỗi Booking API: ${error.message}</span>`;
+        }
+      }
+
+      // Auto test basic connection on page load
+      window.addEventListener("load", function () {
+        setTimeout(testBasicConnection, 1000);
+      });
+    </script>
+  </body>
+</html>

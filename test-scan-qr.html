@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Scan QR Code</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px;
+        font-size: 16px;
+      }
+      .btn:hover {
+        background: #166fe5;
+      }
+      .input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        margin: 10px 0;
+      }
+      .result {
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 10px;
+        background: #f8f9fa;
+        text-align: left;
+      }
+      .result.success {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+      }
+      .result.error {
+        background: #f8d7da;
+        border-left: 4px solid #dc3545;
+      }
+      .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #dee2e6;
+      }
+      .info-item:last-child {
+        border-bottom: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Test Scan QR Code</h1>
+      <p>Test chức năng quét QR code</p>
+
+      <input
+        type="text"
+        id="qr-input"
+        class="input"
+        placeholder="Nhập QR code (ví dụ: INVOICE:8:PICKUP)"
+        value="INVOICE:8:PICKUP"
+      />
+
+      <button class="btn" onclick="testScanQR()">Test Scan QR</button>
+      <button class="btn" onclick="testPickup()">Test Pickup</button>
+      <button class="btn" onclick="testReturn()">Test Return</button>
+
+      <div id="result" class="result" style="display: none">
+        <p>Click "Test Scan QR" để test</p>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:8080/api";
+
+      function showResult(content, isSuccess = true) {
+        const result = document.getElementById("result");
+        result.className = `result ${isSuccess ? "success" : "error"}`;
+        result.innerHTML = content;
+        result.style.display = "block";
+      }
+
+      async function testScanQR() {
+        try {
+          const qrCode = document.getElementById("qr-input").value.trim();
+          if (!qrCode) {
+            showResult("<p>Vui lòng nhập QR code</p>", false);
+            return;
+          }
+
+          showResult("<p>Đang lấy thông tin invoice...</p>");
+
+          const response = await fetch(
+            `${API_BASE_URL}/qr/invoice/${encodeURIComponent(qrCode)}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const result = await response.json();
+          console.log("Invoice Response:", result);
+
+          if (response.ok) {
+            showResult(`
+                         <h4>✅ Invoice Information Retrieved!</h4>
+                         <div class="info-item">
+                             <span>Invoice ID:</span>
+                             <span>#${result.id || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Bike Quantity:</span>
+                             <span>${result.bikeQuantity || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Station Name:</span>
+                             <span>${result.station?.location || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Bike Status:</span>
+                             <span>${result.bikeStatus || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Total Amount:</span>
+                             <span>${result.totalAmount || "N/A"} VNĐ</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Rental Start:</span>
+                             <span>${result.rentalStartTime || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Rental End:</span>
+                             <span>${result.rentalEndTime || "N/A"}</span>
+                         </div>
+                         <div class="info-item">
+                             <span>Created At:</span>
+                             <span>${result.createdAt || "N/A"}</span>
+                         </div>
+                     `);
+          } else {
+            showResult(
+              `<p>❌ Error: ${result.message || "Unknown error"}</p>`,
+              false
+            );
+          }
+        } catch (error) {
+          showResult(`<p>❌ Error: ${error.message}</p>`, false);
+        }
+      }
+
+      async function testPickup() {
+        try {
+          const qrCode = document.getElementById("qr-input").value.trim();
+          if (!qrCode) {
+            showResult("<p>Vui lòng nhập QR code</p>", false);
+            return;
+          }
+
+          showResult("<p>Đang xác nhận lấy xe...</p>");
+
+          const response = await fetch(
+            `${API_BASE_URL}/qr/pickup/${encodeURIComponent(qrCode)}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const result = await response.json();
+          console.log("Pickup Response:", result);
+
+          if (response.ok) {
+            showResult(`
+                        <h4>✅ Pickup Confirmed!</h4>
+                        <div class="info-item">
+                            <span>Message:</span>
+                            <span>${result.message || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Invoice ID:</span>
+                            <span>${result.invoiceId || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Pickup Time:</span>
+                            <span>${result.pickupTime || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Bike Status:</span>
+                            <span>${result.bikeStatus || "N/A"}</span>
+                        </div>
+                    `);
+          } else {
+            showResult(
+              `<p>❌ Error: ${result.message || "Unknown error"}</p>`,
+              false
+            );
+          }
+        } catch (error) {
+          showResult(`<p>❌ Error: ${error.message}</p>`, false);
+        }
+      }
+
+      async function testReturn() {
+        try {
+          const qrCode = document.getElementById("qr-input").value.trim();
+          if (!qrCode) {
+            showResult("<p>Vui lòng nhập QR code</p>", false);
+            return;
+          }
+
+          showResult("<p>Đang xác nhận trả xe...</p>");
+
+          const response = await fetch(
+            `${API_BASE_URL}/qr/return/${encodeURIComponent(qrCode)}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const result = await response.json();
+          console.log("Return Response:", result);
+
+          if (response.ok) {
+            showResult(`
+                        <h4>✅ Return Confirmed!</h4>
+                        <div class="info-item">
+                            <span>Message:</span>
+                            <span>${result.message || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Invoice ID:</span>
+                            <span>${result.invoiceId || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Return Time:</span>
+                            <span>${result.returnTime || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Total Time:</span>
+                            <span>${result.totalTime || "N/A"}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Bike Status:</span>
+                            <span>${result.bikeStatus || "N/A"}</span>
+                        </div>
+                    `);
+          } else {
+            showResult(
+              `<p>❌ Error: ${result.message || "Unknown error"}</p>`,
+              false
+            );
+          }
+        } catch (error) {
+          showResult(`<p>❌ Error: ${error.message}</p>`, false);
+        }
+      }
+
+      // Auto test khi load trang
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Test Scan QR Code page loaded");
+        console.log(
+          "Available functions: testScanQR(), testPickup(), testReturn()"
+        );
+      });
+    </script>
+  </body>
+</html>

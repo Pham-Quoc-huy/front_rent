@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test QR Code Backend</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px;
+        font-size: 16px;
+      }
+      .btn:hover {
+        background: #166fe5;
+      }
+      .result {
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 10px;
+        background: #f8f9fa;
+      }
+      .qr-display {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        display: inline-block;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin: 20px 0;
+      }
+      .qr-display img {
+        max-width: 250px;
+        height: auto;
+      }
+      .info {
+        background: #e3f2fd;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+        text-align: left;
+      }
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Test QR Code Backend</h1>
+      <p>Kiểm tra API backend tạo QR code</p>
+
+      <div class="info">
+        <h4>📋 Test Steps:</h4>
+        <p>1. Click "Test Create Payment + QR" để tạo payment và QR code</p>
+        <p>2. Kiểm tra response có chứa QR code info không</p>
+        <p>3. Kiểm tra QR code image có hiển thị không</p>
+      </div>
+
+      <button class="btn" onclick="testCreatePaymentWithQR()">
+        Test Create Payment + QR
+      </button>
+      <button class="btn" onclick="testGetQRCode()">Test Get QR Code</button>
+
+      <div id="result" class="result" style="display: none">
+        <div class="qr-display">
+          <p>Click một trong các nút để test</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:8080/api";
+
+      function showResult(content, isError = false) {
+        const result = document.getElementById("result");
+        result.className = `result ${isError ? "error" : ""}`;
+        result.innerHTML = content;
+        result.style.display = "block";
+      }
+
+      async function testCreatePaymentWithQR() {
+        try {
+          showResult(
+            '<div class="qr-display"><p>Đang tạo payment và QR code...</p></div>'
+          );
+
+          // Test data
+          const paymentData = {
+            invoiceId: 1,
+            amount: 50000,
+            paymentMethod: "CASH",
+            customerEmail: "test@example.com",
+            customerPhone: "0123456789",
+          };
+
+          const response = await fetch(
+            `${API_BASE_URL}/payments/invoice/1/create-success`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(paymentData),
+            }
+          );
+
+          const result = await response.json();
+          console.log("Payment + QR Response:", result);
+
+          if (result.qrCode && result.qrCode.imageUrl) {
+            showResult(`
+                        <div class="qr-display">
+                            <h4>✅ Payment + QR Code Created!</h4>
+                            <img src="${API_BASE_URL}${result.qrCode.imageUrl}" alt="QR Code" />
+                            <p><strong>QR Code ID:</strong> ${result.qrCode.qrCodeId}</p>
+                            <p><strong>QR Code:</strong> ${result.qrCode.qrCode}</p>
+                            <p><strong>Type:</strong> ${result.qrCode.type}</p>
+                            <p><strong>Image URL:</strong> ${result.qrCode.imageUrl}</p>
+                        </div>
+                    `);
+          } else {
+            showResult(
+              `
+                        <div class="qr-display">
+                            <h4>⚠️ Payment Created but No QR Code</h4>
+                            <p><strong>Response:</strong></p>
+                            <pre>${JSON.stringify(result, null, 2)}</pre>
+                        </div>
+                    `,
+              true
+            );
+          }
+        } catch (error) {
+          showResult(
+            `
+                    <div class="qr-display">
+                        <h4>❌ Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `,
+            true
+          );
+        }
+      }
+
+      async function testGetQRCode() {
+        try {
+          showResult(
+            '<div class="qr-display"><p>Đang lấy QR code...</p></div>'
+          );
+
+          const response = await fetch(
+            `${API_BASE_URL}/payments/invoice/1/pickup-qr`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const result = await response.json();
+          console.log("Get QR Response:", result);
+
+          if (result.imageUrl) {
+            showResult(`
+                        <div class="qr-display">
+                            <h4>✅ QR Code Retrieved!</h4>
+                            <img src="${API_BASE_URL}${result.imageUrl}" alt="QR Code" />
+                            <p><strong>QR Code ID:</strong> ${result.qrCodeId}</p>
+                            <p><strong>QR Code:</strong> ${result.qrCode}</p>
+                            <p><strong>Type:</strong> ${result.type}</p>
+                            <p><strong>Image URL:</strong> ${result.imageUrl}</p>
+                        </div>
+                    `);
+          } else {
+            showResult(
+              `
+                        <div class="qr-display">
+                            <h4>⚠️ No QR Code Found</h4>
+                            <p><strong>Response:</strong></p>
+                            <pre>${JSON.stringify(result, null, 2)}</pre>
+                        </div>
+                    `,
+              true
+            );
+          }
+        } catch (error) {
+          showResult(
+            `
+                    <div class="qr-display">
+                        <h4>❌ Error</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `,
+            true
+          );
+        }
+      }
+
+      // Auto test khi load trang
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("QR Code Backend Test Page loaded");
+        console.log(
+          "Available functions: testCreatePaymentWithQR(), testGetQRCode()"
+        );
+      });
+    </script>
+  </body>
+</html>

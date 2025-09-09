@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Invoice Detail</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 10px;
+        font-size: 16px;
+      }
+      .btn:hover {
+        background: #166fe5;
+      }
+      .input {
+        width: 100%;
+        max-width: 300px;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        margin: 10px 0;
+        text-align: center;
+      }
+      .result {
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 10px;
+        background: #f8f9fa;
+        text-align: left;
+      }
+      .result.success {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+      }
+      .result.error {
+        background: #f8d7da;
+        border-left: 4px solid #dc3545;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin: 15px 0;
+      }
+      .detail-item {
+        background: white;
+        padding: 10px;
+        border-radius: 8px;
+        border-left: 3px solid #1877f2;
+      }
+      .detail-label {
+        font-weight: 600;
+        color: #1877f2;
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+      .detail-value {
+        font-size: 14px;
+        color: #333;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 15px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .status-not-picked {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .status-picked {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-returned {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+      @media (max-width: 768px) {
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Test Invoice Detail</h1>
+      <p>Test chức năng xem chi tiết hóa đơn</p>
+
+      <input
+        type="number"
+        id="invoice-id-input"
+        class="input"
+        placeholder="Nhập ID hóa đơn (ví dụ: 8)"
+        value="8"
+      />
+
+      <button class="btn" onclick="testInvoiceDetail()">
+        Test Invoice Detail
+      </button>
+      <button class="btn" onclick="testMultipleIds()">Test Multiple IDs</button>
+
+      <div id="result" class="result" style="display: none">
+        <p>Click "Test Invoice Detail" để test</p>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:8080/api";
+
+      function showResult(content, isSuccess = true) {
+        const result = document.getElementById("result");
+        result.className = `result ${isSuccess ? "success" : "error"}`;
+        result.innerHTML = content;
+        result.style.display = "block";
+      }
+
+      function getStatusBadge(status) {
+        const statusMap = {
+          NOT_PICKED_UP: { class: "status-not-picked", text: "Chưa lấy xe" },
+          PICKED_UP: { class: "status-picked", text: "Đã lấy xe" },
+          RETURNED: { class: "status-returned", text: "Đã trả xe" },
+        };
+
+        const statusInfo = statusMap[status] || {
+          class: "status-not-picked",
+          text: status,
+        };
+        return `<span class="status-badge ${statusInfo.class}">${statusInfo.text}</span>`;
+      }
+
+      async function testInvoiceDetail() {
+        try {
+          const invoiceId = document
+            .getElementById("invoice-id-input")
+            .value.trim();
+          if (!invoiceId) {
+            showResult("<p>Vui lòng nhập ID hóa đơn</p>", false);
+            return;
+          }
+
+          showResult("<p>Đang tải thông tin hóa đơn...</p>");
+
+          const response = await fetch(
+            `${API_BASE_URL}/invoices/${invoiceId}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const result = await response.json();
+          console.log("Invoice Detail Response:", result);
+
+          if (response.ok) {
+            showResult(`
+              <h4>✅ Invoice Detail Retrieved!</h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <div class="detail-label">Invoice ID</div>
+                  <div class="detail-value">#${result.id || "N/A"}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Bike Quantity</div>
+                  <div class="detail-value">${
+                    result.bikeQuantity || "N/A"
+                  }</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Station Name</div>
+                  <div class="detail-value">${
+                    result.station?.location || "N/A"
+                  }</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Bike Status</div>
+                  <div class="detail-value">${getStatusBadge(
+                    result.bikeStatus || "N/A"
+                  )}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Total Amount</div>
+                  <div class="detail-value">${
+                    result.totalAmount || "N/A"
+                  } VNĐ</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Rental Start</div>
+                  <div class="detail-value">${
+                    result.rentalStartTime
+                      ? new Date(result.rentalStartTime).toLocaleString("vi-VN")
+                      : "N/A"
+                  }</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Rental End</div>
+                  <div class="detail-value">${
+                    result.rentalEndTime
+                      ? new Date(result.rentalEndTime).toLocaleString("vi-VN")
+                      : "N/A"
+                  }</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Created At</div>
+                  <div class="detail-value">${
+                    result.createdAt
+                      ? new Date(result.createdAt).toLocaleString("vi-VN")
+                      : "N/A"
+                  }</div>
+                </div>
+              </div>
+              <div class="detail-item" style="margin-top: 15px;">
+                <div class="detail-label">Customer Info</div>
+                <div class="detail-value">${
+                  result.customer
+                    ? `${result.customer.name || "N/A"} - ${
+                        result.customer.email || "N/A"
+                      }`
+                    : "N/A"
+                }</div>
+              </div>
+            `);
+          } else {
+            showResult(
+              `<p>❌ Error: ${result.message || "Unknown error"}</p>`,
+              false
+            );
+          }
+        } catch (error) {
+          showResult(`<p>❌ Error: ${error.message}</p>`, false);
+        }
+      }
+
+      async function testMultipleIds() {
+        const testIds = [1, 2, 3, 4, 5, 6, 7, 8];
+        let results = [];
+
+        showResult("<p>Đang test nhiều ID...</p>");
+
+        for (const id of testIds) {
+          try {
+            const response = await fetch(`${API_BASE_URL}/invoices/${id}`, {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            });
+
+            if (response.ok) {
+              const result = await response.json();
+              results.push(
+                `✅ ID ${id}: #${result.id} - ${result.bikeStatus || "N/A"} - ${
+                  result.totalAmount || 0
+                } VNĐ`
+              );
+            } else {
+              results.push(`❌ ID ${id}: Not found`);
+            }
+          } catch (error) {
+            results.push(`❌ ID ${id}: Error - ${error.message}`);
+          }
+        }
+
+        showResult(`
+          <h4>📊 Test Results for Multiple IDs:</h4>
+          <div style="text-align: left;">
+            ${results
+              .map(
+                (result) =>
+                  `<div style="margin: 5px 0; font-family: monospace; font-size: 12px;">${result}</div>`
+              )
+              .join("")}
+          </div>
+        `);
+      }
+
+      // Auto test khi load trang
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Test Invoice Detail page loaded");
+        console.log(
+          "Available functions: testInvoiceDetail(), testMultipleIds()"
+        );
+      });
+    </script>
+  </body>
+</html>

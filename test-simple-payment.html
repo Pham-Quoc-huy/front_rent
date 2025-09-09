@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Simple Payment</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .test-section {
+        border: 1px solid #ddd;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 8px;
+      }
+      .btn {
+        background: #1877f2;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 5px;
+      }
+      .btn:hover {
+        background: #166fe5;
+      }
+      .result {
+        background: #f8f9fa;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border-left: 4px solid #1877f2;
+      }
+      .error {
+        border-left-color: #dc3545;
+        background: #f8d7da;
+      }
+      .success {
+        border-left-color: #28a745;
+        background: #d4edda;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Test Simple Payment Flow</h1>
+
+    <div class="test-section">
+      <h2>Test Successful Payment Creation</h2>
+      <button class="btn" onclick="testSuccessfulPayment()">
+        Test Create Successful Payment
+      </button>
+      <div id="payment-result" class="result" style="display: none"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+      function showResult(elementId, message, isError = false) {
+        const element = document.getElementById(elementId);
+        element.style.display = "block";
+        element.className = `result ${isError ? "error" : "success"}`;
+        element.innerHTML = message;
+      }
+
+      async function testSuccessfulPayment() {
+        try {
+          const paymentData = {
+            invoiceId: 1,
+            amount: 38500,
+            paymentMethod: "vnpay",
+            customerEmail: "test@example.com",
+            customerPhone: "0123456789",
+            description: "Test successful payment",
+            returnUrl: "http://localhost:3000/test-simple-payment.html",
+          };
+
+          const response = await paymentService.createSuccessfulPayment(
+            paymentData
+          );
+          showResult(
+            "payment-result",
+            `✅ Payment created successfully: ${JSON.stringify(
+              response,
+              null,
+              2
+            )}`
+          );
+        } catch (error) {
+          showResult(
+            "payment-result",
+            `❌ Payment creation failed: ${error.message}`,
+            true
+          );
+        }
+      }
+    </script>
+  </body>
+</html>

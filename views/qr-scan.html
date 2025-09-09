@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quét QR - BikeRental</title>
+    <link rel="stylesheet" href="css/scan.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script
+      src="https://unpkg.com/html5-qrcode"
+      type="text/javascript"
+    ></script>
+  </head>
+  <body>
+    <div id="container">
+      <!-- Header -->
+      <div id="include-header"></div>
+      <script>
+        $(function () {
+          $("#include-header").load("header.html");
+        });
+      </script>
+
+      <!-- Content -->
+      <div id="content">
+        <div class="content-section">
+          <h1>Quét mã QR xe đạp</h1>
+          <div class="qr-scanner-container">
+            <div id="qr-reader"></div>
+            <div id="qr-reader-results"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div id="include-footer"></div>
+      <script>
+        $(function () {
+          $("#include-footer").load("footer.html");
+        });
+      </script>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/qr-scanner.js"></script>
+  </body>
+</html>

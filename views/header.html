@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HEADER</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/header-footer.css" rel="stylesheet" />
+    <script src="js/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div id="topbar">
+      <div class="topbar-left">
+        <a href="index.html">
+          <img src="img/face.jpg" alt="Logo BikeRent" id="logo" />
+        </a>
+        <a href="index.html" class="brand-link">
+          <span class="brand">
+            <span class="brand-main">BikeRental</span>
+            <span class="brand-sub">.com</span>
+            <div class="brand-slogan">Nâng tầm phong cách sống</div>
+          </span>
+        </a>
+        <span class="hours">
+          <i class="fa-solid fa-clock"></i>
+          <b>24/7 </b>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <a href="#">Liên Hệ</a>
+        <span class="divider">|</span>
+        <a href="gioithieu.html">Giới Thiệu</a>
+        <span class="divider">|</span>
+        <a href="#">Dịch vụ chính</a>
+        <span class="divider">|</span>
+
+        <!-- Giỏ hàng -->
+        <a href="cart.html" class="cart-icon">
+          <i class="fa-solid fa-shopping-cart"></i>
+          <span class="cart-count" id="cart-count">0</span>
+        </a>
+        <span class="divider">|</span>
+
+        <!-- User icon (clickable when logged in) -->
+        <span
+          class="icon user-icon"
+          id="user-icon"
+          onclick="handleUserIconClick()"
+          >👤</span
+        >
+
+        <!-- User info (will be updated by JavaScript) -->
+        <div class="user-info" id="user-info">
+          <!-- Default state: show login/register -->
+          <a href="register.html" class="top-bar__right__item">Đăng ký</a
+          ><span class="pipe2">|</span>
+          <a href="login.html" class="top-bar__right__item">Đăng nhập</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main bar -->
+    <nav id="main-nav">
+      <a href="index.html">TRANG CHỦ</a>
+      <a href="gioithieu.html">GIỚI THIỆU</a>
+      <a href="dichvu.html">DỊCH VỤ</a>
+      <a href="map.html">BẢN ĐỒ</a>
+      <a href="tintuc.html">TIN TỨC</a>
+    </nav>
+  </body>
+</html>

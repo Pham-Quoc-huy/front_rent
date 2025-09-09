@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="css/login.css" />
+    <title>Đăng ký tài khoản - BikeRental</title>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="form-container sign-up">
+        <form id="registerForm">
+          <h1>Tạo Tài Khoản</h1>
+          <div class="social-icons">
+            <a href="#" onclick="loginWithGoogle()" class="icon">
+              <i class="fa-brands fa-google-plus-g"></i>
+            </a>
+            <a
+              href="#"
+              onclick="showError('Tính năng đang phát triển')"
+              class="icon"
+            >
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a
+              href="#"
+              onclick="showError('Tính năng đang phát triển')"
+              class="icon"
+            >
+              <i class="fa-brands fa-github"></i>
+            </a>
+            <a
+              href="#"
+              onclick="showError('Tính năng đang phát triển')"
+              class="icon"
+            >
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+          </div>
+          <span>hoặc sử dụng email của bạn để đăng ký</span>
+
+          <input
+            type="text"
+            id="registerName"
+            placeholder="Họ và tên"
+            required
+          />
+          <span id="registerName-error" class="error-msg"></span>
+
+          <input type="email" id="registerEmail" placeholder="Email" required />
+          <span id="registerEmail-error" class="error-msg"></span>
+
+          <input
+            type="tel"
+            id="registerPhone"
+            placeholder="Số điện thoại"
+            required
+          />
+          <span id="registerPhone-error" class="error-msg"></span>
+
+          <input
+            type="text"
+            id="registerAddress"
+            placeholder="Địa chỉ"
+            required
+          />
+          <span id="registerAddress-error" class="error-msg"></span>
+
+          <div class="password-container">
+            <input
+              type="password"
+              id="registerPassword"
+              placeholder="Mật khẩu"
+              required
+            />
+            <i
+              class="fa-solid fa-eye"
+              id="toggleRegisterPassword"
+              onclick="togglePassword('registerPassword', 'toggleRegisterPassword')"
+            ></i>
+          </div>
+          <span id="registerPassword-error" class="error-msg"></span>
+
+          <button type="submit">Đăng Ký</button>
+
+          <div class="login-link">
+            <p>Đã có tài khoản? <a href="login.html">Đăng nhập ngay</a></p>
+          </div>
+        </form>
+      </div>
+
+      <div class="toggle-container">
+        <div class="toggle">
+          <div class="toggle-panel toggle-right">
+            <h1>Xin Chào Bạn</h1>
+            <p>
+              Đăng ký thông tin cá nhân của bạn để sử dụng tất cả các tính năng
+              của trang web
+            </p>
+            <button class="hidden" id="register">Đăng ký</button>
+          </div>
+          <div class="toggle-panel toggle-left">
+            <h1>Chào Bạn Đã Trở lại</h1>
+            <p>
+              Nhập thông tin cá nhân của bạn để sử dụng tất cả các tính năng của
+              trang web
+            </p>
+            <button class="hidden" id="login">Đăng nhập</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/register.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </body>
+</html>

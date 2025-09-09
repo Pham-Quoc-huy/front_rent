@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dịch vụ - BikeRental</title>
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/main.css" rel="stylesheet" />
+    <script src="js/main.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div id="container">
+      <!-- Top Bar, Main bar -->
+      <div id="include-header"></div>
+      <script>
+        $(function () {
+          $("#include-header").load("header.html");
+        });
+      </script>
+
+      <!-- content -->
+      <div id="content">
+        <div class="content-section">
+          <h1>Dịch vụ của chúng tôi</h1>
+          <p>
+            BikeRental cung cấp các dịch vụ thuê xe đạp chất lượng cao với nhiều
+            lựa chọn phù hợp cho mọi nhu cầu.
+          </p>
+
+          <div class="row">
+            <div class="col col-half">
+              <h3>Thuê xe theo giờ</h3>
+              <p>
+                Dịch vụ thuê xe đạp linh hoạt theo giờ, phù hợp cho các chuyến
+                đi ngắn trong thành phố.
+              </p>
+            </div>
+            <div class="col col-half">
+              <h3>Thuê xe theo ngày</h3>
+              <p>
+                Gói thuê xe theo ngày với giá ưu đãi, lý tưởng cho du lịch và
+                khám phá thành phố.
+              </p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col col-half">
+              <h3>Bảo hiểm xe</h3>
+              <p>
+                Dịch vụ bảo hiểm toàn diện cho xe đạp, đảm bảo an toàn cho khách
+                hàng.
+              </p>
+            </div>
+            <div class="col col-half">
+              <h3>Hỗ trợ 24/7</h3>
+              <p>
+                Đội ngũ hỗ trợ khách hàng 24/7, sẵn sàng giải đáp mọi thắc mắc.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="include-footer">
+        <script>
+          $(function () {
+            $("#include-footer").load("footer.html");
+          });
+        </script>
+      </div>
+    </div>
+  </body>
+</html>
